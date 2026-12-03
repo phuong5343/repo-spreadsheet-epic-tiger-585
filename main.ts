@@ -2,7 +2,7 @@ import{readFileSync as a,mkdirSync as c,writeFileSync as d}from"node:fs";
 const _v={e:"#VALUE!"},_a={e:"#N/A"},_r={e:"#REF!"},_n={e:"#NUM!"},_d={e:"#DIV/0!"},_m={e:"#NAME?"},_c={e:"#CIRC!"};
 let I=v=>v&&v.e,Z=v=>isFinite(v)?v:_n,k=v=>v===+v?0:v&&v.slice?1:2,P=-2209161600000,R=/^ *([+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?) *(%?) *$/;
 let N=v=>v===+v?v:v===null?0:I(v)?v:v===!0?1:v===!1?0:(m=>m?m[4]?+m[1]/100:+m[1]:_v)(R.exec(v));
-let T=v=>v===null?"":I(v)?v:v.slice?v:v===!0?"TRUE":v===!1?"FALSE":v==0?"0":v.toPrecision(15)-0+"";
+let T=v=>v===null?"":I(v)?v:v.slice?v:v===!0?"TRUE":v===!1?"FALSE":v==0?"0":+v.toPrecision(15)+"";
 let U=v=>v===!0||v===!1?v:I(v)?v:v===null?false:v===+v?v!=0:(w=>w=="TRUE"?true:w=="FALSE"?false:_v)(v.toUpperCase());
 let O=(v,w)=>{if(v===null)v=w===+w?0:w&&w.slice?"":false;if(w===null)w=v===+v?0:v.slice?"":false;let a=k(v),b=k(w);if(a-b)return a<b?-1:1;if(a==1){v=v.toLowerCase();w=w.toLowerCase()}return(v>w)-(v<w)};
 let Ck=(g,a,b)=>g.length<a||g.length>b;
@@ -10,7 +10,7 @@ let s,j,at,fm,cv,dp2,Lv=["&","+-","*/","^",""];
 let K=()=>{while(s[j]==" ")j++};
 function w(l){let a=l==5?u():w(l+1);for(;;){K();let o=s[j];if(l==0){if(!"<=>".includes(o))return a;j++;let n=s[j];if(n=="="||o=="<"&&n==">"){o+=n;j++}}else{if(!Lv[l-1].includes(o))return a;j++}a=[o,a,w(l+1)]}}
 function u(){K();let o=s[j];if(o=="-"|o=="+"){j++;let b=u();return o=="-"?["-",b]:b}let a=p();while(K(),s[j]=="%"){j++;a=["%",a]}return a}
-let rf=()=>{let a=j;if(s[j]=="$")j++;let c=s[j],m;if(c>="A"&&c<="Z"){j++;if(s[j]=="$")j++;m=/^\d+/.exec(s.slice(j));if(m){j+=m[0].length;return[c.charCodeAt(0)&31,+m[0]]}}j=a;return 0};
+let rf=()=>{let a=j;if(s[j]=="$")j++;let c=s[j],m;if(c>="A"&&c<="Z"){j++;if(s[j]=="$")j++;m=/^\d+/.exec(s.slice(j));if(m){j+=m[0].length;if(!/\w/.test(s[j]||""))return[c.charCodeAt(0)&31,+m[0]]}}j=a;return 0};
 function p(){K();let c=s[j];
 if(c=="("){j++;let a=w(0);K();j++;return a}
 if(c=='"'){let m=/^"((?:[^"]|"")*)"/.exec(s.slice(j));j+=m[0].length;return m[1].replace(/""/g,'"')}
@@ -21,14 +21,14 @@ let m=/^\w[\w.]*/.exec(s.slice(j))||[""],b=j;j+=m[0].length;
 let W=s.slice(b,j).toUpperCase();K();
 if(s[j]=="("){j++;let g=[];K();if(s[j]!=")"){g.push(w(0));while(K(),s[j]==","){j++;g.push(w(0))}}K();j++;return["f",W,g]}
 return W=="TRUE"?true:W=="FALSE"?false:["n",W]}
-let V=(c,r)=>{let x=at[r*32+c];if(!x)return null;return x.f?cv[x.i]?_c:x.u===undefined?x.u=ev(x.a)??0:x.u:x.v};
+let V=(c,r)=>{let x=at[r*32+c];if(!x)return null;return x.f?cv[x.i]?_c:x.u??(x.u=ev(x.a)??0):x.v};
 let L=n=>Array.isArray(n)&&(n[0]=="g"||n[0]=="G")?n:null;
 let S=n=>{let o=[];for(let r=n[2],c;r<=n[4];r++)for(c=n[1];c<=n[3];c++)o.push(V(c,r));return o};
 let G2=a=>{let v=N(ev(a));return I(v)?v:v-v%1};
 let D=(v,l,t)=>{let y=-1,m=-1;for(let x of l){m++;if(x===null||I(x)||k(x)-k(v))continue;let o=O(x,v);if(t==0){if(o==0)return m}else if(t==1?o<=0:o>=0)y=m;else break}return y};
 let sd=(g,l)=>{if(Ck(g,1,2))return _v;let t=T(ev(g[0]));if(I(t))return t;let n=g.length==2?G2(g[1]):1;if(I(n))return n;return n<0?_v:l?t.slice(0,n):t.slice(t.length-n)};
 let pt=(g,m)=>{if(Ck(g,1,1))return _v;let n=N(ev(g[0]));if(I(n))return n;n-=n%1;if(n<61|n>2958465)return _n;let e=new Date(P+n*864e5);return[e.getUTCFullYear(),e.getUTCMonth()+1,e.getUTCDate()][m]};
-let Ag=(g,d)=>{let o=[];for(let a of g){let r=L(a);if(r){for(let v of S(r)){if(I(v))return v;if(v===+v)o.push(v)}}else{let v=N(ev(a));if(I(v))return v;o.push(v)}}let s=0,m=o.length?o[0]:0;for(let v of o){s+=v;if(d==1&&v<m||d==2&&v>m)m=v}return d==0?Z(s):d==3?(o.length?Z(s/o.length):_d):m};
+let Ag=(g,d)=>{let o=[];for(let a of g){let r=L(a);if(r){for(let v of S(r)){if(I(v))return v;if(v===+v)o.push(v)}}else{let v=N(ev(a));if(I(v))return v;o.push(v)}}let s=0,m=o[0]||0;for(let v of o){s+=v;if(d==1&&v<m||d==2&&v>m)m=v}return d==0?Z(s):d==3?(o.length?Z(s/o.length):_d):m};
 function ev(n){if(!Array.isArray(n))return n;let h=n[0];
 if(h=="g")return V(n[1],n[2]);
 if(h=="G")return _v;
